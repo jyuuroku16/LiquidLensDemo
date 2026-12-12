@@ -78,6 +78,9 @@ final class BarCard: UIView {
         super.init(frame: .zero)
         overrideUserInterfaceStyle = isDark ? .dark : .light
         backgroundColor = isDark ? UIColor(white: 0.045, alpha: 1) : UIColor(white: 0.99, alpha: 1)
+        // The lens captures and warps the pixels under its glass. Without an opaque
+        // bar the capture shows up as a ghost rectangle around the plate.
+        bar.backgroundColor = backgroundColor
         layer.cornerRadius = 26
         layer.cornerCurve = .continuous
         layer.borderWidth = 1 / UIScreen.main.scale

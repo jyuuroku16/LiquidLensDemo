@@ -163,48 +163,77 @@ final class LensBar: UIView {
 
         startHoleTracking()
         setLifted(true, animated: true)
-        let bridge = bridgedFrame(from: lens.frame, to: target)
-        UIView.animate(
-            withDuration: 0.15,
+
+        // UITabBar covers any distance in roughly a third of a second and hops
+        // slot by slot: each step stretches across the gap and then lands. The
+        // plate never grows past one extra slot, so a long jump stays liquid
+        // instead of turning into a bar-wide pill.
+        let keyframes = travelKeyframes(from: lens.frame, to: target)
+        UIView.animateKeyframes(
+            withDuration: 0.3,
             delay: 0,
-            options: [.curveEaseOut, .beginFromCurrentState, .allowUserInteraction],
-            animations: { lens.frame = bridge },
-            completion: { [weak self] _ in
-                guard let self, self.animationGeneration == generation else { return }
-                UIView.animate(
-                    withDuration: 0.3,
-                    delay: 0,
-                    usingSpringWithDamping: 0.72,
-                    initialSpringVelocity: 0.35,
-                    options: [.beginFromCurrentState, .allowUserInteraction],
-                    animations: { lens.frame = target },
-                    completion: { [weak self] _ in
-                        guard let self, self.animationGeneration == generation else { return }
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                            guard self.animationGeneration == generation, !self.isScrubbing else { return }
-                            self.setLifted(false, animated: true)
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                                guard self.animationGeneration == generation else { return }
-                                self.stopHoleTracking()
-                            }
-                        }
-                    }
-                )
+            options: [.calculationModeLinear, .beginFromCurrentState, .allowUserInteraction]
+        ) {
+            for keyframe in keyframes {
+                UIView.addKeyframe(
+                    withRelativeStartTime: keyframe.start,
+                    relativeDuration: keyframe.duration
+                ) {
+                    lens.frame = keyframe.frame
+                }
             }
-        )
+        } completion: { [weak self] _ in
+            guard let self, self.animationGeneration == generation else { return }
+            self.setLifted(false, animated: false)
+            self.stopHoleTracking()
+        }
     }
 
-    /// The platter stretches to bridge both slot centres while it travels.
-    private func bridgedFrame(from start: CGRect, to end: CGRect) -> CGRect {
-        let minX = min(start.minX, end.minX)
-        let maxX = max(start.maxX, end.maxX)
-        let squash: CGFloat = 5
-        return CGRect(
-            x: minX,
-            y: start.midY - (platterHeight - squash) / 2,
-            width: max(maxX - minX, start.width),
-            height: platterHeight - squash
-        )
+    private struct TravelKeyframe {
+        let start: CGFloat
+        let duration: CGFloat
+        let frame: CGRect
+    }
+
+    /// Samples the travel as a stretched platter that pulses once per slot
+    /// crossed. Width is capped at one extra slot, so a long jump hops the way
+    /// UITabBar's platter does instead of stretching across the whole bar.
+    private func travelKeyframes(from start: CGRect, to end: CGRect) -> [TravelKeyframe] {
+        let delta = end.midX - start.midX
+        let distance = abs(delta)
+        guard distance > 1 else {
+            return [TravelKeyframe(start: 0, duration: 1, frame: end)]
+        }
+
+        let stepCount = max(Int((distance / max(slotWidth, 1)).rounded()), 1)
+        let extraWidth = min(min(slotWidth, distance), max(bounds.width - start.width, 0))
+        let samples = stepCount * 5
+        let sampleSpan = 1 / CGFloat(samples)
+        var keyframes: [TravelKeyframe] = []
+
+        for sample in 1...samples {
+            let progress = CGFloat(sample) / CGFloat(samples)
+            let eased = 1 - pow(1 - progress, 2.2)
+
+            // The platter pulses once per slot crossed: it swells mid-step and
+            // lands at its resting width, so long jumps read as hops.
+            let stepPhase = progress * CGFloat(stepCount)
+            let pulse = sin(.pi * (stepPhase - floor(stepPhase)))
+            let width = start.width + extraWidth * pulse
+            let centerX = start.midX + delta * eased
+
+            keyframes.append(TravelKeyframe(
+                start: CGFloat(sample - 1) * sampleSpan,
+                duration: sampleSpan,
+                frame: CGRect(
+                    x: centerX - width / 2,
+                    y: start.minY,
+                    width: width,
+                    height: start.height
+                )
+            ))
+        }
+        return keyframes
     }
 
     private func updateGlassPlacement() {
