@@ -2,8 +2,7 @@
 
 # LiquidLensDemo
 
-用 UIKit 私有 `_UILiquidLensView` 复刻**新版 ChatGPT iOS App 的底部 tab bar**：
-一枚悬浮的液态玻璃「透镜」作为选中块，图标只有在被镜片覆盖时才着色。
+用 UIKit 私有 `_UILiquidLensView` 复刻**新版 ChatGPT iOS App 的底部 tab bar**。
 
 [English](README.md) · **简体中文**
 
@@ -33,13 +32,11 @@
 
 新版 ChatGPT 的底部 tab bar 没有外圈 track，选中态是一枚独立的玻璃胶囊。
 
+## 改造前
+
 <a href="docs/lens-before.mp4">
   <img src="docs/lens-before.gif" width="640" alt="本仓库早期版本的透镜效果">
 </a>
-
-上面这段是**本仓库早期版本**的「改造前」记录：镜片被拉成一条过宽的扁胶囊，图标在玻璃边缘
-被重复、拖影，单击一个 item 时观感完全不像系统 bar。现在的实现按真实 `UITabBar` 的节奏和几何
-重做了位移与收放（见顶部视频）。
 
 ## 实现要点
 

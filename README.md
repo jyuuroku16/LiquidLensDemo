@@ -3,8 +3,7 @@
 # LiquidLensDemo
 
 A UIKit reproduction of the **new ChatGPT iOS app's bottom tab bar**, built on the private
-`_UILiquidLensView`: a floating liquid-glass lens acts as the selection, and a glyph only takes
-on colour where the lens actually covers it.
+`_UILiquidLensView`.
 
 **English** · [简体中文](README.zh-CN.md)
 
@@ -37,14 +36,11 @@ on colour where the lens actually covers it.
 
 The new ChatGPT tab bar has no outer track: the selected item is a free-standing glass capsule.
 
-<a href="docs/lens-before.mp4">
-  <img src="docs/lens-before.gif" width="640" alt="The lens effect in an earlier build of this demo">
-</a>
+## Earlier build
 
-That is an **earlier build of this demo**, kept here as the "before" shot: the plate stretched into
-an over-wide, squashed capsule, glyphs were duplicated and smeared along its edge, and a single tap
-looked nothing like the real bar. The current implementation re-derives the motion and geometry from
-the real `UITabBar` (see the clip at the top).
+<a href="docs/lens-before.mp4">
+  <img src="docs/lens-before.gif" width="640" alt="Earlier build of this demo">
+</a>
 
 ## How it works
 
