@@ -7,74 +7,74 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		4385EAF8321C86573924F36A /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A48A8D97E5FBFE09F473E25 /* ViewController.swift */; };
-		4848D4A2378AEF5FF2D737D0 /* SystemTabCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9ECDD2F2A10B3375370E179A /* SystemTabCard.swift */; };
-		51DA9B6B64CCF929D80AE44B /* LensBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8061FAC5FE37965ABBC265D4 /* LensBar.swift */; };
-		6E197E700E727AC5152BDDCE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 151754FBF42ABD339D22F693 /* AppDelegate.swift */; };
+		16D486E46C1CD90F5C9855B3 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66D0F62C09993558640AEF82 /* AppDelegate.swift */; };
+		3C2E8A9E4CB48C013EDA6B11 /* SystemTabCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = C56A8CE9F1740290911CDF86 /* SystemTabCard.swift */; };
+		B05218287FC075DB902F7AD8 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A997B6821EDEDE31237BD2EF /* ViewController.swift */; };
+		ECD1F48EA4509F1A037BD8C9 /* LensBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = C57FE50F759C9DFC7965BB70 /* LensBar.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		151754FBF42ABD339D22F693 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
-		37BF800CA68A803091082350 /* LensLab.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = LensLab.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		7A48A8D97E5FBFE09F473E25 /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
-		8061FAC5FE37965ABBC265D4 /* LensBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LensBar.swift; sourceTree = "<group>"; };
-		9ECDD2F2A10B3375370E179A /* SystemTabCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemTabCard.swift; sourceTree = "<group>"; };
-		C3A925FBDB5B9FA4BE0E4991 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		17DD10CC028B94C1FF803C37 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		66D0F62C09993558640AEF82 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		900555795678F06A6AA072DD /* LiquidLensDemo.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = LiquidLensDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A997B6821EDEDE31237BD2EF /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
+		C56A8CE9F1740290911CDF86 /* SystemTabCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemTabCard.swift; sourceTree = "<group>"; };
+		C57FE50F759C9DFC7965BB70 /* LensBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LensBar.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
-		7F02A5E8C74A1EE0A4FDC1E1 = {
+		40989B5F4A307E1D44FE5438 = {
 			isa = PBXGroup;
 			children = (
-				FF3E9617F5725D5419067531 /* LensLab */,
-				EDA8E47BA7F773334B713DF0 /* Products */,
+				AE06EF180282FA0207CADCCE /* LiquidLensDemo */,
+				81DFD0198B744DADB961512B /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		EDA8E47BA7F773334B713DF0 /* Products */ = {
+		81DFD0198B744DADB961512B /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				37BF800CA68A803091082350 /* LensLab.app */,
+				900555795678F06A6AA072DD /* LiquidLensDemo.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		FF3E9617F5725D5419067531 /* LensLab */ = {
+		AE06EF180282FA0207CADCCE /* LiquidLensDemo */ = {
 			isa = PBXGroup;
 			children = (
-				151754FBF42ABD339D22F693 /* AppDelegate.swift */,
-				C3A925FBDB5B9FA4BE0E4991 /* Info.plist */,
-				8061FAC5FE37965ABBC265D4 /* LensBar.swift */,
-				9ECDD2F2A10B3375370E179A /* SystemTabCard.swift */,
-				7A48A8D97E5FBFE09F473E25 /* ViewController.swift */,
+				66D0F62C09993558640AEF82 /* AppDelegate.swift */,
+				17DD10CC028B94C1FF803C37 /* Info.plist */,
+				C57FE50F759C9DFC7965BB70 /* LensBar.swift */,
+				C56A8CE9F1740290911CDF86 /* SystemTabCard.swift */,
+				A997B6821EDEDE31237BD2EF /* ViewController.swift */,
 			);
-			path = LensLab;
+			path = LiquidLensDemo;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		3ED52D0D04BE3E51975F438A /* LensLab */ = {
+		B7AE7B412D059A4669D84E64 /* LiquidLensDemo */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = BED5BDBF355FC10585DC4867 /* Build configuration list for PBXNativeTarget "LensLab" */;
+			buildConfigurationList = 96D3D3226A83B0C837A1C9C2 /* Build configuration list for PBXNativeTarget "LiquidLensDemo" */;
 			buildPhases = (
-				0959D778FF4EB6F60EFD483B /* Sources */,
+				C102948BAA8BD1E4B14540E5 /* Sources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
-			name = LensLab;
+			name = LiquidLensDemo;
 			packageProductDependencies = (
 			);
-			productName = LensLab;
-			productReference = 37BF800CA68A803091082350 /* LensLab.app */;
+			productName = LiquidLensDemo;
+			productReference = 900555795678F06A6AA072DD /* LiquidLensDemo.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		27633EA420679E26EE5DEDF2 /* Project object */ = {
+		5B9808DF845E2C32929CBA12 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
@@ -82,73 +82,41 @@
 				TargetAttributes = {
 				};
 			};
-			buildConfigurationList = 06255C6F889260609C546B3D /* Build configuration list for PBXProject "LensLab" */;
+			buildConfigurationList = 5A03FB3269298EA857A482B3 /* Build configuration list for PBXProject "LiquidLensDemo" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
 				en,
 			);
-			mainGroup = 7F02A5E8C74A1EE0A4FDC1E1;
+			mainGroup = 40989B5F4A307E1D44FE5438;
 			minimizedProjectReferenceProxies = 1;
 			preferredProjectObjectVersion = 77;
-			productRefGroup = EDA8E47BA7F773334B713DF0 /* Products */;
+			productRefGroup = 81DFD0198B744DADB961512B /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				3ED52D0D04BE3E51975F438A /* LensLab */,
+				B7AE7B412D059A4669D84E64 /* LiquidLensDemo */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXSourcesBuildPhase section */
-		0959D778FF4EB6F60EFD483B /* Sources */ = {
+		C102948BAA8BD1E4B14540E5 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				6E197E700E727AC5152BDDCE /* AppDelegate.swift in Sources */,
-				51DA9B6B64CCF929D80AE44B /* LensBar.swift in Sources */,
-				4848D4A2378AEF5FF2D737D0 /* SystemTabCard.swift in Sources */,
-				4385EAF8321C86573924F36A /* ViewController.swift in Sources */,
+				16D486E46C1CD90F5C9855B3 /* AppDelegate.swift in Sources */,
+				ECD1F48EA4509F1A037BD8C9 /* LensBar.swift in Sources */,
+				3C2E8A9E4CB48C013EDA6B11 /* SystemTabCard.swift in Sources */,
+				B05218287FC075DB902F7AD8 /* ViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
-		47BD440EF60AAF1F5F393E02 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
-				INFOPLIST_FILE = LensLab/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.jyuuroku.lenslab.LensLab;
-				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Release;
-		};
-		ABA10B55B55B5F6BE793F050 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
-				INFOPLIST_FILE = LensLab/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.jyuuroku.lenslab.LensLab;
-				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
-		};
-		EBCD5CB2ABACE00FEC1C1E63 /* Release */ = {
+		4315C5ACD93BE971146EB37E /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -206,7 +174,7 @@
 			};
 			name = Release;
 		};
-		F4A477EE9562CB4F3151AF70 /* Debug */ = {
+		77CD59BF6A316AD494D54702 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -271,28 +239,60 @@
 			};
 			name = Debug;
 		};
+		CBF42FA870D6CD24933ED675 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = LiquidLensDemo/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.jyuuroku.liquidlensdemo.LiquidLensDemo;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		FA5C70B3B10FF6CAFA4A79C9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = LiquidLensDemo/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.jyuuroku.liquidlensdemo.LiquidLensDemo;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		06255C6F889260609C546B3D /* Build configuration list for PBXProject "LensLab" */ = {
+		5A03FB3269298EA857A482B3 /* Build configuration list for PBXProject "LiquidLensDemo" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				F4A477EE9562CB4F3151AF70 /* Debug */,
-				EBCD5CB2ABACE00FEC1C1E63 /* Release */,
+				77CD59BF6A316AD494D54702 /* Debug */,
+				4315C5ACD93BE971146EB37E /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
-		BED5BDBF355FC10585DC4867 /* Build configuration list for PBXNativeTarget "LensLab" */ = {
+		96D3D3226A83B0C837A1C9C2 /* Build configuration list for PBXNativeTarget "LiquidLensDemo" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				ABA10B55B55B5F6BE793F050 /* Debug */,
-				47BD440EF60AAF1F5F393E02 /* Release */,
+				CBF42FA870D6CD24933ED675 /* Debug */,
+				FA5C70B3B10FF6CAFA4A79C9 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
 	};
-	rootObject = 27633EA420679E26EE5DEDF2 /* Project object */;
+	rootObject = 5B9808DF845E2C32929CBA12 /* Project object */;
 }

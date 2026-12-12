@@ -28,15 +28,11 @@ final class ViewController: UIViewController {
         let lightCard = BarCard(
             title: "Custom · light",
             isDark: false,
-            fillColor: .white,
-            showsHairline: true,
             symbols: symbols
         )
         let darkCard = BarCard(
             title: "Custom · dark",
             isDark: true,
-            fillColor: UIColor(white: 1, alpha: 0.15),
-            showsHairline: false,
             symbols: symbols
         )
 
@@ -77,7 +73,8 @@ final class ViewController: UIViewController {
 }
 
 final class BarCard: UIView {
-    init(title: String, isDark: Bool, fillColor: UIColor?, showsHairline: Bool, symbols: [String]) {
+    init(title: String, isDark: Bool, symbols: [String]) {
+        let bar = LensBar(symbols: symbols, isDark: isDark)
         super.init(frame: .zero)
         overrideUserInterfaceStyle = isDark ? .dark : .light
         backgroundColor = isDark ? UIColor(white: 0.045, alpha: 1) : UIColor(white: 0.99, alpha: 1)
@@ -126,7 +123,6 @@ final class BarCard: UIView {
         let composer = ComposerMockView()
         composer.translatesAutoresizingMaskIntoConstraints = false
 
-        let bar = LensBar(symbols: symbols, fillColor: fillColor, showsHairline: showsHairline)
         bar.translatesAutoresizingMaskIntoConstraints = false
 
         addSubview(label)

@@ -5,28 +5,28 @@ import UIKit
 final class LensBar: UIView {
     @MainActor
     private final class Slot {
-        let gray = UIImageView()
-        let rainbow = UIImageView()
+        let imageView = UIImageView()
     }
 
     private let symbols: [String]
-    private let fillColor: UIColor?
-    private let showsHairline: Bool
+    private let isDark: Bool
 
     private let lensHost = UIView()
     private var lens: UIView?
-    private var platterFill: UIView?
-    private var platterOutline: UIView?
 
-    private var slots: [Slot] = []
-    private let liftedContent = UIView()
-    private var liftedSlots: [Slot] = []
+    /// Fully tinted copy that the lens lifts and refracts through its glass.
+    private let tintedContent = UIView()
+    /// Idle copy below the lens, with the platter's shape punched out of it.
+    private let idleContent = UIView()
+    private let idleHole = CAShapeLayer()
+    private var idleSlots: [Slot] = []
+    private var tintedSlots: [Slot] = []
 
     private var selectedIndex = 1
     private var isScrubbing = false
     private var animationGeneration = 0
     private var autoTimer: Timer?
-    private var tintLink: CADisplayLink?
+    private var holeLink: CADisplayLink?
 
     private let platterHeight: CGFloat = 48
 
@@ -35,14 +35,27 @@ final class LensBar: UIView {
         UserDefaults.standard.bool(forKey: "LensAutoPlay")
     }
 
-    init(symbols: [String], fillColor: UIColor?, showsHairline: Bool) {
+    init(symbols: [String], isDark: Bool) {
         self.symbols = symbols
-        self.fillColor = fillColor
-        self.showsHairline = showsHairline
+        self.isDark = isDark
         super.init(frame: .zero)
         backgroundColor = .clear
 
+        tintedContent.isUserInteractionEnabled = false
+        tintedContent.clipsToBounds = true
+        tintedContent.layer.zPosition = 0
+        addSubview(tintedContent)
+
+        idleContent.isUserInteractionEnabled = false
+        idleContent.backgroundColor = .clear
+        idleContent.layer.zPosition = 20
+        idleHole.fillColor = UIColor.white.cgColor
+        idleHole.fillRule = .evenOdd
+        idleContent.layer.mask = idleHole
+        addSubview(idleContent)
+
         lensHost.isUserInteractionEnabled = false
+        lensHost.layer.zPosition = 30
         addSubview(lensHost)
 
         if let lens = makeLens() {
@@ -52,41 +65,13 @@ final class LensBar: UIView {
             self.lens = lens
         }
 
-        if showsHairline {
-            let outline = UIView()
-            outline.isUserInteractionEnabled = false
-            outline.layer.zPosition = 14
-            outline.backgroundColor = .clear
-            outline.layer.borderWidth = 1
-            outline.layer.borderColor = UIColor.black.withAlphaComponent(0.07).cgColor
-            addSubview(outline)
-            platterOutline = outline
-        }
-
-        if let fillColor {
-            let fill = UIView()
-            fill.isUserInteractionEnabled = false
-            fill.layer.zPosition = 15
-            fill.backgroundColor = fillColor
-            fill.layer.shadowColor = UIColor.black.cgColor
-            fill.layer.shadowOpacity = showsHairline ? 0.10 : 0
-            fill.layer.shadowRadius = 9
-            fill.layer.shadowOffset = CGSize(width: 0, height: 3)
-            addSubview(fill)
-            platterFill = fill
-        }
-
-        // The lens needs a copy of the bar content to punch out of its glass;
-        // without it the platter masks whatever icon it overlaps.
-        liftedContent.isUserInteractionEnabled = false
-        liftedContent.backgroundColor = .clear
-        addSubview(liftedContent)
-
         for symbol in symbols {
-            slots.append(makeSlot(symbol: symbol, in: self, zPosition: 20))
-            liftedSlots.append(makeSlot(symbol: symbol, in: liftedContent, zPosition: 0))
+            idleSlots.append(makeIdleSlot(symbol: symbol))
+            tintedSlots.append(makeTintedSlot(symbol: symbol))
         }
-        lens?.perform(NSSelectorFromString("setLiftedContentView:"), with: liftedContent)
+        // The lens portals the tinted copy through its glass. The idle copy below
+        // it has the platter punched out, so only the lens area shows the tint.
+        lens?.perform(NSSelectorFromString("setLiftedContentView:"), with: tintedContent)
 
         addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(handleTap(_:))))
         let pan = UIPanGestureRecognizer(target: self, action: #selector(handlePan(_:)))
@@ -96,18 +81,23 @@ final class LensBar: UIView {
 
     required init?(coder: NSCoder) { fatalError() }
 
-    private func makeSlot(symbol: String, in container: UIView, zPosition: CGFloat) -> Slot {
+    private func makeIdleSlot(symbol: String) -> Slot {
         let slot = Slot()
         guard let base = UIImage(systemName: symbol) else { return slot }
-        slot.gray.image = base.withTintColor(Self.idleTint, renderingMode: .alwaysOriginal)
-        slot.rainbow.image = RainbowGlyph.image(for: base)
-        slot.rainbow.alpha = 0
-        for imageView in [slot.gray, slot.rainbow] {
-            imageView.contentMode = .scaleAspectFit
-            imageView.isUserInteractionEnabled = false
-            imageView.layer.zPosition = zPosition
-            container.addSubview(imageView)
-        }
+        slot.imageView.image = base.withTintColor(Self.idleTint, renderingMode: .alwaysOriginal)
+        slot.imageView.contentMode = .scaleAspectFit
+        slot.imageView.isUserInteractionEnabled = false
+        idleContent.addSubview(slot.imageView)
+        return slot
+    }
+
+    private func makeTintedSlot(symbol: String) -> Slot {
+        let slot = Slot()
+        guard let base = UIImage(systemName: symbol) else { return slot }
+        slot.imageView.image = RainbowGlyph.image(for: base)
+        slot.imageView.contentMode = .scaleAspectFit
+        slot.imageView.isUserInteractionEnabled = false
+        tintedContent.addSubview(slot.imageView)
         return slot
     }
 
@@ -131,19 +121,25 @@ final class LensBar: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         lensHost.frame = bounds
-        liftedContent.frame = bounds
+        tintedContent.frame = bounds
+        idleContent.frame = bounds
 
-        for (index, slot) in slots.enumerated() {
+        for (index, slot) in idleSlots.enumerated() {
             let center = CGPoint(x: (CGFloat(index) + 0.5) * slotWidth, y: bounds.midY)
-            for imageView in [slot.gray, slot.rainbow, liftedSlots[index].gray, liftedSlots[index].rainbow] {
-                imageView.bounds = CGRect(x: 0, y: 0, width: 28, height: 28)
-                imageView.center = center
-            }
+            slot.imageView.bounds = CGRect(x: 0, y: 0, width: 28, height: 28)
+            slot.imageView.center = center
+            tintedSlots[index].imageView.bounds = CGRect(x: 0, y: 0, width: 28, height: 28)
+            tintedSlots[index].imageView.center = center
         }
 
-        guard let lens, !isScrubbing, lens.layer.animation(forKey: "position") == nil else { return }
+        guard let lens else {
+            idleContent.layer.mask = nil
+            return
+        }
+        guard !isScrubbing, lens.layer.animation(forKey: "position") == nil else { return }
         lens.frame = platterFrame(for: selectedIndex)
-        updateTint()
+        updateGlassPlacement()
+        updateIdleHole()
     }
 
     // MARK: - Selection
@@ -159,14 +155,15 @@ final class LensBar: UIView {
 
         guard animated, lens.frame != target else {
             lens.frame = target
-            lens.perform(NSSelectorFromString("updateGlassPlacementIfNeededWithAnimated:"), with: false)
-            updateTint()
+            updateGlassPlacement()
+            updateIdleHole()
+            stopHoleTracking()
             return
         }
 
+        startHoleTracking()
         setLifted(true, animated: true)
         let bridge = bridgedFrame(from: lens.frame, to: target)
-        startTintTracking(duration: 0.62)
         UIView.animate(
             withDuration: 0.15,
             delay: 0,
@@ -186,7 +183,10 @@ final class LensBar: UIView {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
                             guard self.animationGeneration == generation, !self.isScrubbing else { return }
                             self.setLifted(false, animated: true)
-                            self.startTintTracking(duration: 0.35)
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                                guard self.animationGeneration == generation else { return }
+                                self.stopHoleTracking()
+                            }
                         }
                     }
                 )
@@ -207,55 +207,34 @@ final class LensBar: UIView {
         )
     }
 
-    // MARK: - Tint follows the platter
-
-    private func startTintTracking(duration: TimeInterval) {
-        tintLink?.invalidate()
-        let link = CADisplayLink(target: self, selector: #selector(stepTint))
-        link.add(to: .main, forMode: .common)
-        tintLink = link
-        DispatchQueue.main.asyncAfter(deadline: .now() + duration) { [weak self] in
-            guard let self else { return }
-            self.tintLink?.invalidate()
-            self.tintLink = nil
-            self.updateTint()
-        }
+    private func updateGlassPlacement() {
+        lens?.perform(NSSelectorFromString("updateGlassPlacementIfNeededWithAnimated:"), with: false)
     }
 
-    @objc private func stepTint() {
-        updateTint()
-    }
-
-    private func updateTint() {
+    private func updateIdleHole() {
         guard let lens else { return }
-        let platter = lens.layer.presentation()?.frame ?? lens.frame
-        updatePlatterChrome(platter)
-        for (index, slot) in slots.enumerated() {
-            let alpha = intersectionRatio(platter, slot.gray.frame)
-            slot.rainbow.alpha = alpha
-            liftedSlots[index].rainbow.alpha = alpha
-        }
+        let platter = (lens.layer.presentation()?.frame ?? lens.frame).insetBy(dx: -1, dy: -1)
+        let path = UIBezierPath(rect: idleContent.bounds)
+        path.append(UIBezierPath(roundedRect: platter, cornerRadius: platter.height / 2))
+        idleHole.frame = idleContent.bounds
+        idleHole.path = path.cgPath
     }
 
-    private func updatePlatterChrome(_ platter: CGRect) {
-        if let fill = platterFill {
-            fill.frame = platter.insetBy(dx: 3, dy: 3)
-            let radius = fill.frame.height / 2
-            fill.layer.cornerRadius = radius
-            fill.layer.shadowPath = UIBezierPath(roundedRect: fill.bounds, cornerRadius: radius).cgPath
-        }
-        if let outline = platterOutline {
-            outline.frame = platter.insetBy(dx: 0.5, dy: 0.5)
-            outline.layer.cornerRadius = outline.frame.height / 2
-        }
+    private func startHoleTracking() {
+        guard holeLink == nil else { return }
+        let link = CADisplayLink(target: self, selector: #selector(stepHole))
+        link.add(to: .main, forMode: .common)
+        holeLink = link
     }
 
-    private func intersectionRatio(_ lhs: CGRect, _ rhs: CGRect) -> CGFloat {
-        let hit = lhs.intersection(rhs)
-        guard !hit.isNull, rhs.width > 0 else { return 0 }
-        let horizontal = min(hit.width / rhs.width, 1)
-        let vertical = min(hit.height / rhs.height, 1)
-        return max(0, min(1, horizontal * vertical))
+    private func stopHoleTracking() {
+        holeLink?.invalidate()
+        holeLink = nil
+        updateIdleHole()
+    }
+
+    @objc private func stepHole() {
+        updateIdleHole()
     }
 
     // MARK: - Demo auto advance
@@ -277,8 +256,8 @@ final class LensBar: UIView {
         if window == nil {
             autoTimer?.invalidate()
             autoTimer = nil
-            tintLink?.invalidate()
-            tintLink = nil
+            holeLink?.invalidate()
+            holeLink = nil
         } else {
             scheduleAutoAdvance(after: 1.0)
         }
@@ -299,14 +278,13 @@ final class LensBar: UIView {
             isScrubbing = true
             animationGeneration += 1
             autoTimer?.invalidate()
+            startHoleTracking()
             setLifted(true, animated: true)
-            startTintTracking(duration: 600)
         case .changed:
             let width = platterFrame(for: 0).width
             let x = min(max(location.x - width / 2, 0), bounds.width - width)
             lens.frame = CGRect(x: x, y: (bounds.height - platterHeight) / 2, width: width, height: platterHeight)
-            lens.perform(NSSelectorFromString("updateGlassPlacementIfNeededWithAnimated:"), with: false)
-            updateTint()
+            updateGlassPlacement()
         case .ended, .cancelled:
             isScrubbing = false
             select(index(at: location), animated: true)
@@ -336,14 +314,35 @@ final class LensBar: UIView {
               let alloc = cls.perform(NSSelectorFromString("alloc"))?.takeUnretainedValue() as? NSObject,
               let lens = alloc.perform(
                 NSSelectorFromString("initWithRestingBackground:"),
-                with: UIView(frame: CGRect(x: 0, y: 0, width: 10, height: 10))
+                with: makeRestingBackground()
               )?.takeUnretainedValue() as? UIView
         else { return nil }
 
+        // Values and configuration match UITabBar's floating platter.
         setInt(1, "setStyle:", on: lens)
         setInt(1, "setLiftedContentMode:", on: lens)
         setBool(true, "setWarpsContentBelow:", on: lens)
         return lens
+    }
+
+    private func makeRestingBackground() -> UIView {
+        if isDark {
+            // UITabBar's dark fill nearly disappears on this card, so lift it slightly.
+            let view = UIView(frame: .zero)
+            view.backgroundColor = UIColor(white: 1, alpha: 0.14)
+            return view
+        }
+        // Same backdrop view UITabBar uses for the platter's resting fill.
+        if let cls = NSClassFromString("_UITabSelectionView") as? UIView.Type {
+            return cls.init(frame: .zero)
+        }
+        let fallback = UIView(frame: CGRect(x: 0, y: 0, width: 10, height: 10))
+        fallback.backgroundColor = UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(white: 0, alpha: 0.28)
+                : UIColor(white: 0, alpha: 0.08)
+        }
+        return fallback
     }
 
     private func setLifted(_ lifted: Bool, animated: Bool) {
