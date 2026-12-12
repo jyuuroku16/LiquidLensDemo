@@ -37,7 +37,7 @@ final class ViewController: UIViewController {
         )
 
         let caption = UILabel()
-        caption.text = "Tap or drag across the bar. The platter stretches between items while it travels, and a glyph only turns rainbow while the lens actually covers it."
+        caption.text = "Tap or drag across the bar. The lens lifts, glides across the icons, and settles on your selection. Only the part of an icon under the lens turns rainbow."
         caption.font = .systemFont(ofSize: 12)
         caption.textColor = .tertiaryLabel
         caption.numberOfLines = 0

@@ -24,7 +24,14 @@ final class LensBar: UIView {
 
     private var selectedIndex = 1
     private var isScrubbing = false
-    private var animationGeneration = 0
+    private var lifted = false
+    private struct Travel {
+        let start: CGRect
+        let target: CGRect
+        var startTime: CFTimeInterval?
+    }
+
+    private var travel: Travel?
     private var autoTimer: Timer?
     private var holeLink: CADisplayLink?
 
@@ -136,7 +143,7 @@ final class LensBar: UIView {
             idleContent.layer.mask = nil
             return
         }
-        guard !isScrubbing, lens.layer.animation(forKey: "position") == nil else { return }
+        guard !isScrubbing, travel == nil else { return }
         lens.frame = platterFrame(for: selectedIndex)
         updateGlassPlacement()
         updateIdleHole()
@@ -146,112 +153,58 @@ final class LensBar: UIView {
 
     private func select(_ index: Int, animated: Bool) {
         guard let lens else { return }
+        if selectedIndex == index, travel != nil, animated { return }
         selectedIndex = index
         guard !isScrubbing else { return }
-
-        animationGeneration += 1
-        let generation = animationGeneration
         let target = platterFrame(for: index)
-
-        guard animated, lens.frame != target else {
-            lens.frame = target
-            updateGlassPlacement()
-            updateIdleHole()
+        guard animated, !UIAccessibility.isReduceMotionEnabled, lens.frame != target else {
             stopHoleTracking()
             return
         }
-
+        travel = Travel(start: lens.frame, target: target)
         startHoleTracking()
         setLifted(true, animated: true)
-
-        // UITabBar covers any distance in roughly a third of a second and hops
-        // slot by slot: each step stretches across the gap and then lands. The
-        // plate never grows past one extra slot, so a long jump stays liquid
-        // instead of turning into a bar-wide pill.
-        let keyframes = travelKeyframes(from: lens.frame, to: target)
-        UIView.animateKeyframes(
-            withDuration: 0.3,
-            delay: 0,
-            options: [.calculationModeLinear, .beginFromCurrentState, .allowUserInteraction]
-        ) {
-            for keyframe in keyframes {
-                UIView.addKeyframe(
-                    withRelativeStartTime: keyframe.start,
-                    relativeDuration: keyframe.duration
-                ) {
-                    lens.frame = keyframe.frame
-                }
-            }
-        } completion: { [weak self] _ in
-            guard let self, self.animationGeneration == generation else { return }
-            self.setLifted(false, animated: false)
-            self.stopHoleTracking()
-        }
     }
 
-    private struct TravelKeyframe {
-        let start: CGFloat
-        let duration: CGFloat
-        let frame: CGRect
-    }
-
-    /// Samples the travel as a stretched platter that pulses once per slot
-    /// crossed. Width is capped at one extra slot, so a long jump hops the way
-    /// UITabBar's platter does instead of stretching across the whole bar.
-    private func travelKeyframes(from start: CGRect, to end: CGRect) -> [TravelKeyframe] {
-        let delta = end.midX - start.midX
-        let distance = abs(delta)
-        guard distance > 1 else {
-            return [TravelKeyframe(start: 0, duration: 1, frame: end)]
-        }
-
-        let stepCount = max(Int((distance / max(slotWidth, 1)).rounded()), 1)
-        let extraWidth = min(min(slotWidth, distance), max(bounds.width - start.width, 0))
-        let samples = stepCount * 5
-        let sampleSpan = 1 / CGFloat(samples)
-        var keyframes: [TravelKeyframe] = []
-
-        for sample in 1...samples {
-            let progress = CGFloat(sample) / CGFloat(samples)
-            let eased = 1 - pow(1 - progress, 2.2)
-
-            // The platter pulses once per slot crossed: it swells mid-step and
-            // lands at its resting width, so long jumps read as hops.
-            let stepPhase = progress * CGFloat(stepCount)
-            let pulse = sin(.pi * (stepPhase - floor(stepPhase)))
-            let width = start.width + extraWidth * pulse
-            let centerX = start.midX + delta * eased
-
-            keyframes.append(TravelKeyframe(
-                start: CGFloat(sample - 1) * sampleSpan,
-                duration: sampleSpan,
-                frame: CGRect(
-                    x: centerX - width / 2,
-                    y: start.minY,
-                    width: width,
-                    height: start.height
-                )
-            ))
-        }
-        return keyframes
+    private func advance(on link: CADisplayLink) -> Bool {
+        guard let travel, let lens else { return false }
+        let startTime = travel.startTime ?? link.timestamp
+        if travel.startTime == nil { self.travel?.startTime = startTime }
+        let elapsed = max(0, link.targetTimestamp - startTime)
+        let progress = min(elapsed / 0.36, 1)
+        let remaining = 1 - progress
+        let offset = (travel.start.midX - travel.target.midX) * remaining * remaining * remaining * (1 + progress)
+        let rise = min(elapsed / 0.15, 1)
+        let fall = min(max((elapsed - 0.19) / 0.17, 0), 1)
+        let lift = (1 - pow(1 - rise, 2)) * (1 - fall * fall * (3 - 2 * fall))
+        let expansion = travel.target.height * 0.125 * lift
+        let initialExpansion = (travel.start.height - travel.target.height) / 2
+        let inset = expansion + initialExpansion * pow(1 - rise, 2)
+        lens.bounds.size = travel.target.insetBy(dx: -inset, dy: -inset).size
+        lens.center = CGPoint(x: travel.target.midX + offset, y: travel.target.midY)
+        if elapsed >= 0.21 { setLifted(false, animated: true) }
+        return progress == 1
     }
 
     private func updateGlassPlacement() {
-        lens?.perform(NSSelectorFromString("updateGlassPlacementIfNeededWithAnimated:"), with: false)
+        if let lens { setBool(false, "updateGlassPlacementIfNeededWithAnimated:", on: lens) }
     }
 
     private func updateIdleHole() {
         guard let lens else { return }
-        let platter = (lens.layer.presentation()?.frame ?? lens.frame).insetBy(dx: -1, dy: -1)
+        let platter = lens.frame.insetBy(dx: -1, dy: -1)
         let path = UIBezierPath(rect: idleContent.bounds)
         path.append(UIBezierPath(roundedRect: platter, cornerRadius: platter.height / 2))
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
         idleHole.frame = idleContent.bounds
         idleHole.path = path.cgPath
+        CATransaction.commit()
     }
 
     private func startHoleTracking() {
         guard holeLink == nil else { return }
-        let link = CADisplayLink(target: self, selector: #selector(stepHole))
+        let link = CADisplayLink(target: self, selector: #selector(stepHole(_:)))
         link.add(to: .main, forMode: .common)
         holeLink = link
     }
@@ -259,11 +212,19 @@ final class LensBar: UIView {
     private func stopHoleTracking() {
         holeLink?.invalidate()
         holeLink = nil
+        travel = nil
+        setLifted(false, animated: false)
+        lens?.frame = platterFrame(for: selectedIndex)
+        updateGlassPlacement()
         updateIdleHole()
     }
 
-    @objc private func stepHole() {
-        updateIdleHole()
+    @objc private func stepHole(_ link: CADisplayLink) {
+        if advance(on: link) {
+            stopHoleTracking()
+        } else {
+            updateIdleHole()
+        }
     }
 
     // MARK: - Demo auto advance
@@ -285,8 +246,8 @@ final class LensBar: UIView {
         if window == nil {
             autoTimer?.invalidate()
             autoTimer = nil
-            holeLink?.invalidate()
-            holeLink = nil
+            isScrubbing = false
+            stopHoleTracking()
         } else {
             scheduleAutoAdvance(after: 1.0)
         }
@@ -305,10 +266,10 @@ final class LensBar: UIView {
         switch gesture.state {
         case .began:
             isScrubbing = true
-            animationGeneration += 1
+            travel = nil
             autoTimer?.invalidate()
             startHoleTracking()
-            setLifted(true, animated: true)
+            setLifted(!UIAccessibility.isReduceMotionEnabled, animated: true)
         case .changed:
             let width = platterFrame(for: 0).width
             let x = min(max(location.x - width / 2, 0), bounds.width - width)
@@ -375,7 +336,8 @@ final class LensBar: UIView {
     }
 
     private func setLifted(_ lifted: Bool, animated: Bool) {
-        guard let lens else { return }
+        guard let lens, self.lifted != lifted else { return }
+        self.lifted = lifted
         let selector = NSSelectorFromString("setLifted:animated:alongsideAnimations:completion:")
         guard let method = lens.method(for: selector) else { return }
         typealias Function = @convention(c) (AnyObject, Selector, Bool, Bool, (@convention(block) () -> Void)?, (@convention(block) () -> Void)?) -> Void

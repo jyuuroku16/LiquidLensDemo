@@ -49,9 +49,8 @@ The new ChatGPT tab bar has no outer track: the selected item is a free-standing
 - **Tint coverage** — a fully tinted (rainbow) copy of the icons sits underneath and is exposed only
   through the lens; a grey copy sits on top with the lens shape punched out of it. So a glyph is
   coloured **only while the lens covers it**, matching a standard `UITabBar`.
-- **Tap travel** — measured from the real bar frame by frame and approximated with sampled keyframes:
-  about 0.3 s total, one width pulse per slot crossed, never wider than one extra slot, so a
-  three-slot jump no longer becomes a bar-wide pill.
+- **Tap travel** — the lens lifts once and glides to its destination in 0.36 s, easing into
+  place across any number of slots. A single display link updates the lens and icon mask together.
 - **Scrubbing** — drag horizontally to move the lens continuously; it snaps to the nearest item on
   release.
 
