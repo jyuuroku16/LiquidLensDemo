@@ -1,0 +1,27 @@
+name: LensLab
+options:
+  bundleIdPrefix: com.jyuuroku.lenslab
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    CODE_SIGN_IDENTITY: ""
+    CODE_SIGNING_ALLOWED: NO
+targets:
+  LensLab:
+    type: application
+    platform: iOS
+    sources: [LensLab]
+    info:
+      path: LensLab/Info.plist
+      properties:
+        CFBundleDisplayName: LensLab
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default Configuration
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
