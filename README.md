@@ -36,10 +36,8 @@ A UIKit reproduction of the **new ChatGPT iOS app's bottom tab bar**, built on t
 
 The new ChatGPT tab bar has no outer track: the selected item is a free-standing glass capsule.
 
-## Earlier build
-
 <a href="docs/lens-before.mp4">
-  <img src="docs/lens-before.gif" width="640" alt="Earlier build of this demo">
+  <img src="docs/lens-before.gif" width="640" alt="The ChatGPT tab bar's floating selection capsule">
 </a>
 
 ## How it works

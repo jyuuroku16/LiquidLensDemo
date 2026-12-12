@@ -32,10 +32,8 @@
 
 新版 ChatGPT 的底部 tab bar 没有外圈 track，选中态是一枚独立的玻璃胶囊。
 
-## 改造前
-
 <a href="docs/lens-before.mp4">
-  <img src="docs/lens-before.gif" width="640" alt="本仓库早期版本的透镜效果">
+  <img src="docs/lens-before.gif" width="640" alt="ChatGPT 底部 tab bar 的浮动选中块">
 </a>
 
 ## 实现要点
